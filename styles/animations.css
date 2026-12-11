@@ -1,0 +1,33 @@
+@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.intro,.gem{animation:enter var(--entrance) cubic-bezier(.22,1,.36,1) var(--delay,0ms) backwards}
+h1{--delay:100ms}.stage{--delay:200ms}h2{--delay:300ms}ol{--delay:400ms}
+@keyframes hover{0%,100%{transform:rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+img{animation:hover var(--float) ease-in-out infinite}
+@keyframes drift{50%{transform:translate(var(--x),var(--y)) rotate(var(--angle))}}
+.gem i{animation:drift var(--duration) ease-in-out var(--phase) infinite}
+@keyframes fold{from{transform:rotateX(0)}to{transform:rotateX(-90deg)}}
+@keyframes unfold{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}
+@keyframes shade{from{opacity:0}to{opacity:.17}}
+.turn .upper.flap{animation:fold var(--top) cubic-bezier(.5,.05,.8,.5) both}
+.turn .lower.flap{animation:unfold var(--bottom) cubic-bezier(.15,.55,.3,1) var(--top) both}
+.flap:after{content:"";position:absolute;inset:0;background:#561300;opacity:0}
+.turn .upper.flap:after{animation:shade var(--top) ease-in both}
+.turn .lower.flap:after{animation:shade var(--bottom) ease-out var(--top) reverse both}
+@keyframes bounce{45%{transform:translateY(-30px) rotate(8deg)}80%{transform:translateY(3px)}}
+@keyframes shrink{to{transform:scale(.7);opacity:0}}
+@keyframes scatter{to{transform:scale(.18) rotate(160deg);opacity:0}}
+@keyframes reveal{from{opacity:0;transform:scale(.85) translateY(10px)}}
+.party #jump{animation:bounce var(--exit) ease-in-out}
+.party #timer{animation:shrink var(--exit) ease-in forwards}
+.party .gem{animation:scatter var(--exit) ease-in forwards}
+.party #final strong,.party #final p{display:block;animation:reveal var(--reveal) cubic-bezier(.22,1,.36,1) backwards}
+.party #final p{animation-delay:var(--reveal)}
+.done *,.paused *{animation-play-state:paused!important}
+.done *{animation:none!important}
+.done .gem{display:none}
+.done .stage,.party .stage{align-content:center}
+li:last-child span:after{content:"";position:absolute;inset:auto 0 -.19em;height:5px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='5'%3E%3Cpath d='M0 2.5 Q9 -1 18 2.5 T36 2.5' stroke='black' fill='none'/%3E%3C/svg%3E");opacity:0}
+@keyframes ripple{0%,100%{opacity:0}20%,80%{opacity:1}to{background-position:36px 0}}
+.wave li:last-child span{text-decoration-color:transparent}
+.wave li:last-child span:after{animation:ripple var(--wave) linear}
+@media(prefers-reduced-motion:reduce){*,*:after{animation:none!important}}

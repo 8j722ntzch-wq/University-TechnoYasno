@@ -27,20 +27,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
-      - name: Verify static build
+      - name: Prepare countdown
         run: |
           set -euo pipefail
-          test -s dist/index.html
-          test -s dist/404.html
-          test -d dist/_astro
-          test -n "$(find dist/_astro -type f -name '*.css' -print -quit)"
+          mkdir -p dist/scripts
+          cp -r index.html assets styles dist/
+          cp scripts/*.js dist/scripts/
+          for script in dist/scripts/*.js; do node --check "$script"; done
           printf '{"commit":"%s"}\n' "$GITHUB_SHA" > dist/technoyasno-release.json
           echo "Static build verified."
       - name: Install SFTP client library
@@ -76,7 +69,7 @@ jobs:
           curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 5 --max-time 30 \
             "https://markbuhayeu.com/technoyasno-release.json?sha=$GITHUB_SHA" > "$RUNNER_TEMP/release.json"
           python3 -c 'import json,os; assert json.load(open(os.environ["RUNNER_TEMP"]+"/release.json"))["commit"] == os.environ["GITHUB_SHA"], "Published commit mismatch"'
-          curl --fail --silent --show-error --max-time 30 https://markbuhayeu.com/ > /dev/null
+          curl --fail --silent --show-error --max-time 30 "https://markbuhayeu.com/?sha=$GITHUB_SHA" | grep -q countdown.js
           echo "HTTPS release verified."
       - name: Preflight-only notice
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preflight'

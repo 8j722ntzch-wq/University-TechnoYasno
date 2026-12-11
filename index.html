@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Countdown</title>
+<link rel="icon" href="assets/images/angel.png">
+<link rel="preload" href="assets/fonts/700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles/main.css">
+<link rel="stylesheet" href="styles/animations.css">
+<link rel="stylesheet" href="styles/responsive.css">
+<script defer src="scripts/config.js"></script>
+<script defer src="scripts/flip-clock.js"></script>
+<script defer src="scripts/celebration.js"></script>
+<script defer src="scripts/countdown.js"></script>
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<main>
+<div class="intro mascot"><div id="jump"><img src="assets/images/angel.png" width="100" height="100" alt=""></div></div>
+<h1 class="intro"></h1>
+<div class="intro stage">
+<div id="timer" role="timer" aria-live="off"><div id="clock" aria-hidden="true"></div></div>
+<div id="final" hidden><strong></strong><p></p></div>
+</div>
+<h2 class="intro"></h2>
+<ol class="intro"></ol>
+</main>
+</body>
+</html>
