@@ -13,10 +13,10 @@ img{display:block;width:clamp(72px,12svh,100px);height:auto}
 .stage{grid-row:2;width:var(--width);aspect-ratio:6;position:relative;container-type:inline-size}
 h2,ol{grid-row:3;align-self:start}
 h2{margin-top:calc(var(--offset) - .65em - var(--width)/12)}
-ol{margin-top:calc(var(--offset) + .65em + var(--gap) - var(--width)/12);list-style-position:inside;color:black;margin-bottom:32px;text-wrap:balance}
+ol{margin-top:calc(var(--offset) + .65em + var(--gap) - var(--width)/12);list-style-position:inside;color:black;margin-bottom:32px;text-wrap:initial}
 li:last-child span{position:relative;text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
 #clock{display:grid;grid-template-columns:repeat(9,1fr);height:100%;font:bold 13.88889cqw/1 Jet,monospace;font-variant-numeric:tabular-nums;font-feature-settings:"case","zero"}
-#timer,#final{position:absolute;inset:0}
+#timer{position:absolute;inset:0}
 .digit{position:relative;perspective:300px}
 .digit>div{position:absolute;width:100%;height:50%;overflow:hidden;background:var(--pink);border-radius:1.38889cqw;backface-visibility:hidden}
 .upper{top:0;transform-origin:bottom center}
@@ -26,10 +26,8 @@ li:last-child span{position:relative;text-decoration:underline;text-underline-of
 .digit:after{content:"";position:absolute;left:0;right:0;top:50%;height:max(1px,.27778cqw);transform:translateY(-50%);background:white;z-index:3}
 .flap{display:none;z-index:2}
 .turn .flap{display:block}
-#final{align-content:center;font-weight:700;line-height:1.2}
-#final strong{font-size:min(10cqw,68px);line-height:1}
-#final p{white-space:pre-line;margin-top:6px}
 #sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .gem{position:absolute;width:clamp(18px,2.165vw,31.82px);aspect-ratio:1;translate:-50% -50%}
 .gem i,.piece{display:block;background:var(--red);rotate:-45deg;width:100%;height:100%}
 .piece{position:absolute;z-index:3;pointer-events:none}
+.settled{background:var(--red)}

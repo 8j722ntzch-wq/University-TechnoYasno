@@ -19,6 +19,5 @@
 @media(max-width:365px){
  .mascot{margin-bottom:calc(var(--offset) + 1.95em + var(--gap) - var(--width)/12)}
 }
-@media(max-width:850px){
- #final{inset:-22px 0}
-}
+@media(max-width:850px){ol{width:min(92.31vw,360px);font-size:clamp(14px,4.11vw,16px)}}
+@media(max-width:850px){li:last-child{text-wrap:balance}}

@@ -1,7 +1,5 @@
 document.title=$("h1").textContent=config.title;
 $("h2").textContent=config.subtitle;
-$("#final strong").textContent=config.done;
-$("#final p").textContent=config.message;
 for (const text of config.list){
   const li=document.createElement("li");
   const span=document.createElement("span");
