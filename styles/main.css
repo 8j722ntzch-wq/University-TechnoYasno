@@ -31,3 +31,17 @@ li:last-child span{position:relative;text-decoration:underline;text-underline-of
 .gem i,.piece{display:block;background:var(--red);rotate:-45deg;width:100%;height:100%}
 .piece{position:absolute;z-index:3;pointer-events:none}
 .settled{background:var(--red)}
+
+#restart{
+  position:absolute;z-index:5;top:calc(env(safe-area-inset-top) + clamp(8px,2svh,22px));
+  right:calc(env(safe-area-inset-right) + clamp(10px,2vw,32px));
+  border:0;background:white;color:#ae2410;font:700 15px/1.2 Jet,monospace;
+  border-radius:12px;padding:0;cursor:pointer;touch-action:manipulation;
+}
+#restart span{display:flex;align-items:center;justify-content:center;gap:7px;background:#ffe1e1;padding:9px 16px;border:1px solid var(--red);border-radius:10px}
+#restart small{display:block;font:500 11px/1.25 Jet,monospace;padding:5px 3px 1px}
+#restart:enabled:hover span,#restart:active span{background:#c32d13;color:white}
+#restart:focus-visible{outline:2px solid #ae2410;outline-offset:3px}
+#restart:disabled{opacity:.55;cursor:default}
+.replay .intro{animation:none}
+@media(max-height:540px){#restart span{padding:5px 10px}#restart small{font-size:10px}}

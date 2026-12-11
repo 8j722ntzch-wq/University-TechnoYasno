@@ -76,6 +76,14 @@ function confetti() {
     ],{duration:config.timing.rain*(.65+.35*Math.random()),easing:"cubic-bezier(.2,.6,.6,1)",fill:"forwards"});
   }
 }
+const restart = $("#restart");
+restart.addEventListener("click",()=>{
+  if (!document.body.classList.contains("done") || document.hidden) return;
+  document.body.className="replay";
+  restart.disabled=true;
+  // Replay only the finale. Neither the deadline nor the display is reset.
+  celebrate();
+});
 let revealId,finishId,settleId;
 function greet(animate=false){
   const letters=config.done.padStart(8).padEnd(9);
@@ -92,6 +100,8 @@ function finish(){
   ended=true;
   document.body.className="done";
   victoryPose();
+  restart.hidden=false;
+  restart.disabled=false;
   greet();
   layoutSky();
 }
@@ -100,6 +110,7 @@ function celebrate(){
   document.body.classList.remove("wave");
   document.body.classList.add("party");
   confetti();
+  if (restart.disabled) sky.querySelectorAll(".settled").forEach(g=>g.remove());
   waterSketch();
   const t=config.timing;
   revealId=setTimeout(()=>greet(true),t.exit);
@@ -152,16 +163,16 @@ function waterSketch(){
   svg.setAttribute("viewBox","-160 -60 320 120");
   svg.setAttribute("aria-hidden","true");
   svg.setAttribute("class","water-sketch");
-  svg.style.cssText=`position:absolute;pointer-events:none;width:${width}px;height:${120*unit}px;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden`;
+  svg.style.cssText=`position:absolute;pointer-events:none;width:${width}px;height:${120*unit}px;left:50%;top:50%;transform:translate(-50%,${size<=60?"-57%":"-50%"});overflow:hidden`;
   // Each portrait, arrow and name travel as one unit.
   const arrow=(x,y,length,angle=0)=>`
     <g transform="translate(${x} ${y}) rotate(${angle})" fill="none" stroke="#ec3518" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
       <path d="M0 0H${length}m-4 -3 4 3-4 3"/>
     </g>`;
-  const label=(x,y,w,name)=>`
+  const label=(x,y,w,name,blue=false)=>`
     <g transform="translate(${x} ${y})">
-      <rect x="${-w/2}" y="-11" width="${w}" height="22" rx="6" fill="#ffe1e1" stroke="#ec3518" stroke-width="1.1"/>
-      <text y="4" fill="#b8230d" font-size="12" text-anchor="middle" font-weight="700">${name}</text>
+      <rect x="${-w/2}" y="-11" width="${w}" height="22" rx="6" fill="${blue?"#1668df":"#ffe1e1"}" stroke="${blue?"#0955bc":"#ec3518"}" stroke-width="1.1"/>
+      <text y="4" fill="${blue?"#fff":"#b8230d"}" font-size="12" text-anchor="middle" font-weight="700">${name}</text>
     </g>`;
   const badge=(i,y)=>`
     <g transform="translate(24 ${y})">
@@ -181,12 +192,19 @@ function waterSketch(){
           <path d="M-7 6Q-5 1 0 3Q5 1 7 6Q2 7 0 5Q-2 7 -7 6" fill="#594434"/>
           <path d="M-8 -6L-3 -5M8 -6L3 -5" fill="none" stroke="#594434" stroke-width="1.6" stroke-linecap="round"/>`}
         <g fill="#382413"><ellipse cx="-5.5" cy="-2" rx="1.4" ry="2.1"/><ellipse cx="5.5" cy="-2" rx="1.4" ry="2.1"/></g>
+        <g transform="translate(0 -14) rotate(${i===1?-6:6})" class="swirl">
+          <path d="M-8 0C-13 0 -12 -6 -8 -7Q-10 -11 -5 -12Q-6 -15 -1 -16Q1 -17 -1 -20Q6 -19 6 -13Q11 -12 9 -7C14 -4 11 0 8 0Z" fill="url(#cocoa)" stroke="#623219" stroke-width=".7"/>
+          <path d="M-7 -7Q-4 -6 -2 -7M-4 -12Q-1 -11 4 -13" stroke="#d88d56" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          <g fill="#fff"><ellipse cx="-4" cy="-8" rx="2.75" ry="3.15"/><ellipse cx="4" cy="-8" rx="2.75" ry="3.15"/><path d="M-4 -4H4Q0 1 -4 -4"/></g>
+          <g fill="#301708"><circle cx="-3.6" cy="-8" r="1.4"/><circle cx="3.6" cy="-8" r="1.4"/></g>
+        </g>
         ${arrow(17,0,15)}
-        ${label(84,0,92,"Начальник "+i)}
+        ${label(84,0,92,"Начальник "+i,true)}
       </g>
     </g>`;
   svg.innerHTML=`
     <defs>
+      <radialGradient id="cocoa" cx=".35" cy=".3" r=".75"><stop stop-color="#c78045"/><stop offset="1" stop-color="#793c21"/></radialGradient>
       <linearGradient id="lime" x2="0" y2="1">
         <stop stop-color="#deff6c"/><stop offset=".48" stop-color="#94dc16"/><stop offset="1" stop-color="#41a800"/>
       </linearGradient>
@@ -201,7 +219,7 @@ function waterSketch(){
       ${label(-121,-32,68,"Ангелина")}
       ${arrow(-90,-9,16,-145)}
     </g>
-    ${badge(1,-21)}${badge(2,21)}
+    ${badge(1,-20)}${badge(2,34)}
     <g id="toy" stroke-linejoin="round">
       <path d="M-5 2l-4 14q0 3 4 3h5L6 3" fill="url(#lime)" stroke="#439902"/>
       <rect x="-16" y="-12" width="25" height="11" rx="5.5" fill="url(#juice)" stroke="#ee7811"/>
@@ -282,7 +300,7 @@ function waterSketch(){
     const second=t>=1070;
     const shot=progress(second?1080:660,350);
     const hit=progress(second?1240:820,380);
-    const dest=second?21:-21;
+    const dest=second?34:-20;
     const a=aim*Math.PI/180;
     for(const path of streams){
       path.setAttribute("d",`M${x+20*Math.cos(a)} ${y+20*Math.sin(a)+1} Q3 ${dest-8} 16 ${dest}`);
