@@ -91,6 +91,7 @@ function finish(){
   clearTimeout(finishId);
   ended=true;
   document.body.className="done";
+  victoryPose();
   greet();
   layoutSky();
 }
@@ -99,6 +100,7 @@ function celebrate(){
   document.body.classList.remove("wave");
   document.body.classList.add("party");
   confetti();
+  waterSketch();
   const t=config.timing;
   revealId=setTimeout(()=>greet(true),t.exit);
   settleId=setTimeout(()=>{
@@ -110,4 +112,165 @@ function celebrate(){
     }
   },t.rain-2*t.reveal);
   finishId=setTimeout(finish,t.rain);
+}
+
+// The sketch is mounted only after the last flip. All coordinates share
+// one SVG viewBox, including the endpoints of both water arcs.
+let stopSketch;
+function victoryPose(){
+  stopSketch?.();
+  const head=$("#jump");
+  if (head.querySelector(".shades")) return;
+  head.style.position="relative";
+  head.style.animation="none";
+  head.querySelector("img").style.animation="none";
+  head.insertAdjacentHTML("beforeend",`
+    <svg class="shades" aria-hidden="true" viewBox="0 0 100 100"
+      style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">
+      <defs>
+        <linearGradient id="lenses" x2="0.35" y2="1">
+          <stop stop-color="#42485a"/><stop offset=".45" stop-color="#131522"/><stop offset="1" stop-color="#060713"/>
+        </linearGradient>
+      </defs>
+      <path d="M16 52Q32 49 46 52Q50 54 54 52Q68 49 84 52L83 57L80 58
+        Q78 71 67 71Q55 72 53 59Q50 56 47 59Q45 72 33 71Q22 71 20 58L17 57Z"
+        fill="url(#lenses)" stroke="#14131a" stroke-width="1.5"/>
+      <path d="M25 61l6-6m0 8 8-8m19 6 6-6m0 8 8-8" stroke="#fff" opacity=".55" stroke-width="2.3" stroke-linecap="round"/>
+    </svg>`);
+}
+
+function waterSketch(){
+  const anchor=$(".mascot"), head=$("#jump"), face=head.querySelector("img");
+  const size=face.offsetWidth;
+  const width=Math.min(size*4.5,document.documentElement.clientWidth-8);
+  const unit=width/320;
+  victoryPose();
+  const shades=head.querySelector(".shades");
+  anchor.style.position="relative";
+  anchor.style.zIndex="4";
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","-160 -60 320 120");
+  svg.setAttribute("aria-hidden","true");
+  svg.setAttribute("class","water-sketch");
+  svg.style.cssText=`position:absolute;pointer-events:none;width:${width}px;height:${120*unit}px;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden`;
+  const badge=(i,y)=>`
+    <g transform="translate(104 ${y})">
+      <g id="boss${i}">
+        <rect x="-47" y="-13" width="94" height="26" rx="6" fill="#ffe1e1" stroke="#ec3518" stroke-width="1.2"/>
+        <path d="M36 -12.5h5q5.5 0 5.5 5.5v5Z" fill="#ec3518"/>
+        <text y="4" fill="#b8230d" font-size="12" text-anchor="middle" font-weight="700">Начальник ${i}</text>
+      </g>
+    </g>`;
+  svg.innerHTML=`
+    <defs>
+      <linearGradient id="lime" x2="0" y2="1">
+        <stop stop-color="#deff6c"/><stop offset=".48" stop-color="#94dc16"/><stop offset="1" stop-color="#41a800"/>
+      </linearGradient>
+      <linearGradient id="juice" x2="0" y2="1">
+        <stop stop-color="#ffd749"/><stop offset="1" stop-color="#ff7614"/>
+      </linearGradient>
+      <radialGradient id="palm" cx=".35" cy=".2" r=".8">
+        <stop stop-color="#fff28a"/><stop offset="1" stop-color="#f6af16"/>
+      </radialGradient>
+    </defs>
+    ${badge(1,-19)}${badge(2,19)}
+    <g id="toy" stroke-linejoin="round">
+      <path d="M-5 2l-4 14q0 3 4 3h5L6 3" fill="url(#lime)" stroke="#439902"/>
+      <rect x="-16" y="-12" width="25" height="11" rx="5.5" fill="url(#juice)" stroke="#ee7811"/>
+      <rect x="-11" y="-14" width="9" height="3" rx="1.5" fill="#26bceb"/>
+      <path d="M-12 -9H3" stroke="#fff" stroke-width="2" opacity=".75" stroke-linecap="round"/>
+      <rect x="-15" y="-5" width="34" height="13" rx="6" fill="url(#lime)" stroke="#419706"/>
+      <rect x="14" y="-5" width="7" height="13" rx="2.5" fill="url(#juice)" stroke="#f37411"/>
+      <circle cx="2" cy="1.5" r="4" fill="#2fc5ef" stroke="#fff" stroke-width="1.2"/>
+      <g fill="url(#palm)" stroke="#db8e10" stroke-width=".6">
+        <ellipse cx="-8" cy="11" rx="7" ry="6"/>
+        <rect x="-10" y="6" width="9" height="4" rx="2"/>
+        <rect x="-10" y="10" width="9" height="4" rx="2"/>
+        <rect x="-10" y="14" width="8" height="3.5" rx="1.8"/>
+      </g>
+    </g>
+    <g fill="none" stroke-linecap="round">
+      <path id="stream" pathLength="1" stroke="#27bdea" stroke-width="5"/>
+      <path id="glint" pathLength="1" stroke="#bafaff" stroke-width="1.8"/>
+    </g>
+    <g id="spray" fill="#3ec9f3">${'<ellipse rx="2" ry="4"/>'.repeat(10)}</g>
+    <text id="sound" text-anchor="middle" font-style="italic" font-size="14" font-weight="700"
+      fill="#008dbc" stroke="white" stroke-width="3" paint-order="stroke"></text>
+    <g id="puff" stroke="#69c7e9" stroke-width="1.4" stroke-linecap="round">
+      <path d="M-18 2L-5 -3Q0 -15 10 -8C24 -8 22 7 12 7Q5 16 -4 7Z" fill="#d7f6ff"/>
+      <path d="M-21 -4h12m-9 12h10M4 -4q6 -4 10 1" fill="none"/>
+      <path d="M24 0q6 -10 8 -4t-8 4M19 9q11 0 8 5t-8 -5" fill="#26c8fa"/>
+    </g>`;
+  anchor.append(svg);
+  const part=id=>svg.querySelector("#"+id);
+  const toy=part("toy"), puff=part("puff"), sound=part("sound");
+  const streams=[part("stream"),part("glint")];
+  const spray=[...part("spray").children];
+  const badges=[part("boss1"),part("boss2")];
+  const clamp=x=>Math.min(1,Math.max(0,x));
+  const ease=x=>x*x*(3-2*x);
+  const pose=(el,x,y,angle=0,scale=1)=>el.setAttribute("transform",`translate(${x} ${y}) rotate(${angle}) scale(${scale})`);
+  let frame;
+  function cleanup(){
+    cancelAnimationFrame(frame);
+    window.removeEventListener("resize",cleanup);
+    svg.remove();
+    head.style.transform=shades.style.transform=shades.style.opacity="";
+    anchor.style.position=anchor.style.zIndex="";
+    stopSketch=null;
+  }
+  stopSketch=cleanup;
+  window.addEventListener("resize",cleanup);
+  const start=performance.now();
+  function draw(now){
+    const t=now-start;
+    if(t>=2800) return cleanup();
+    const progress=(from,duration)=>clamp((t-from)/duration);
+    const move=(from,duration)=>ease(progress(from,duration));
+    const bump=(from,duration)=>Math.sin(Math.PI*progress(from,duration));
+    const travel=move(0,460)-move(1870,410);
+    const blow=bump(1600,540);
+    const recoil=bump(660,155)+bump(1080,155);
+    const land=bump(2440,190);
+    const scale=1+(70*unit/size-1)*travel;
+    head.style.transform=`translate(${(-65*travel-3*recoil+6*blow)*unit}px,${(-8*bump(0,460)+3*land)*unit}px) rotate(${9*blow-5*recoil}deg) scale(${scale})`;
+    shades.style.opacity=move(2160,100);
+    shades.style.transform=`translateY(${-78*(1-move(2160,300))+4*land}%) rotate(${-13*(1-move(2160,300))}deg)`;
+    const lift=move(0,220), grab=move(220,350), lower=move(1830,310);
+    const aim=-23*move(490,130)+27*move(910,140)-18*move(1480,220);
+    const x=-122+94*grab-4*recoil, y=16-12*bump(220,350)-5*move(1460,260)+16*lower;
+    pose(toy,x,y,aim-12*recoil+18*(1-grab)+30*lower,(lift+.12*bump(150,160))*(1-lower));
+    badges.forEach((card,i)=>{
+      const enter=move(250+i*90,250);
+      const fall=progress(820+i*420,470);
+      pose(card,20*(1-enter)+18*fall,43*fall*fall-5*Math.sin(Math.PI*fall),
+        (i?1:-1)*36*fall,enter*(1-.38*fall));
+      card.style.opacity=enter*(1-ease(fall));
+    });
+    const second=t>=1070;
+    const shot=progress(second?1080:660,350);
+    const hit=progress(second?1240:820,380);
+    const dest=second?19:-19;
+    const a=aim*Math.PI/180;
+    for(const path of streams){
+      path.setAttribute("d",`M${x+20*Math.cos(a)} ${y+20*Math.sin(a)+1} Q26 ${dest-10} 60 ${dest}`);
+      const tail=clamp((shot-.45)/.55);
+      path.setAttribute("stroke-dasharray",`${clamp(shot/.46)-tail} 2`);
+      path.setAttribute("stroke-dashoffset",-tail);
+      path.style.opacity=shot>0 && shot<1 ? 1:0;
+    }
+    spray.forEach((drop,i)=>{
+      const angle=i*2.4, radius=(18+i*2)*hit;
+      pose(drop,60+Math.cos(angle)*radius,dest+Math.sin(angle)*radius+14*hit*hit,angle*57-90,1-hit);
+      drop.style.opacity=hit>0 ? 1-hit:0;
+    });
+    const caption=second?"плюх!":"пшик!";
+    if(sound.textContent!==caption) sound.textContent=caption;
+    pose(sound,24,second?36-6*shot:-28-5*shot,second?7:-9);
+    sound.style.opacity=Math.min(1,Math.sin(Math.PI*shot)*2);
+    const wind=progress(1620,500);
+    pose(puff,-15+61*wind,-1-12*wind,0,Math.sin(Math.PI*wind));
+    frame=requestAnimationFrame(draw);
+  }
+  draw(start);
 }
